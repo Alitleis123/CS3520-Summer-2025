@@ -9,6 +9,7 @@
 #include <cctype>
 #include <ctime>
 #include <cstdlib>
+#include <cstring>
 using namespace std;
 
 // Helper function to count vowels in a word
