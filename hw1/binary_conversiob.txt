@@ -1,0 +1,31 @@
+Q5: Two's Complement Binary Representations (12-bit)
+
+Note: 2's complement range for 12 bits is:
+-2048 to +2047
+
+1) -13
+Step 1: +13 in binary (12-bit):        0000 0000 1101
+Step 2: Invert bits:                   1111 1111 0010
+Step 3: Add 1:                         1111 1111 0011
+Answer:                                111111110011
+
+2) 56
+Just convert 56 to 12-bit binary:
+Answer:                                000000111000
+
+3) -1
++1 in binary:                          0000 0000 0001
+Invert:                                1111 1111 1110
+Add 1:                                 1111 1111 1111
+Answer:                                111111111111
+
+4) -2048
++2048 in binary (would be overflow!): 100000000000 → interpreted as -2048 in 2's complement
+Answer:                                100000000000
+
+5) 2048
+NOT possible in 12-bit 2’s complement.
+Why? Max positive value is 2¹¹ - 1 = 2047.
+So, 2048 causes overflow.
+Answer:                                Not representable in 12-bit 2's complement
+
