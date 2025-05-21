@@ -18,11 +18,11 @@ OBJS     = $(SRCS:.cpp=.o)
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
-<TAB>$(CXX) $(CXXFLAGS) $(OBJS) -o $(TARGET)
+	$(CXX) $(CXXFLAGS) $(OBJS) -o $(TARGET)
 
-%.o: %.cpp reservations.h
-<TAB>$(CXX) $(CXXFLAGS) $(INCLUDES) -c $<
+%.o: %.cpp reservations.h 
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -c $<
 
 clean:
-<TAB>rm -f $(OBJS) $(TARGET)
+	rm -f $(OBJS) $(TARGET)
 
