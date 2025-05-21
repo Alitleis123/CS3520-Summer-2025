@@ -1,0 +1,27 @@
+Part 1(a): Convert 3A2_16 to binary, octal, and decimal
+
+1) Hex → Binary
+   3    → 0011
+   A    → 1010
+   2    → 0010
+   3A2_16 = 0011 1010 0010_2 → drop leading zeros → 1110100010_2
+
+2) Binary → Octal
+   1110100010_2 (10 bits)
+   Pad to 12 bits: 001110100010_2
+   Group into 3 bits: 001 110 100 010
+                     ↓    ↓    ↓    ↓
+                     1    6    4    2_8
+   ⇒ 1642_8
+
+3) Hex → Decimal
+   3×16^2 + A×16^1 + 2×16^0
+   = 3×256 + 10×16 + 2×1
+   = 768 + 160 + 2
+   = 930_10
+
+Answer:
+Binary:  1110100010_2
+Octal:   1642_8
+Decimal: 930_10
+
