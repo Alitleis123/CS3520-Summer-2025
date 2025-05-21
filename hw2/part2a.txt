@@ -1,0 +1,198 @@
+// File: part2a.txt
+// Author: Alitleis
+// Email: tleis.a@northeastern.edu
+// Course: CS3520 Summer 2025
+// Assignment: HW2 Part 2a – Pseudocode for Airline Reservations System
+// Date: May 20, 2025
+
+// Program‐wide Data Structures
+//   seats[row][col]           : bool      – true if occupied, false if empty
+//   passengerNames[row][col]  : string    – stores name of passenger; empty if no one
+//   credentials file          : for employee login
+//   data file                 : for saving/restoring state
+
+BEGIN Program
+  IF (data file exists) THEN
+    loadStateFromFile()
+  ELSE
+    initializeAllSeatsEmpty()
+  ENDIF
+
+  WHILE true
+    userType ← loginPrompt()
+    IF userType == PASSENGER
+      passengerLoop()
+    ELSE IF userType == EMPLOYEE
+      employeeLoop()
+    ENDIF
+  ENDWHILE
+END Program
+
+FUNCTION loginPrompt() RETURNS (PASSENGER or EMPLOYEE)
+  DISPLAY “1) Passenger   2) Employee”
+  READ choice
+  IF choice == 2 THEN
+    PROMPT “Username: ”; READ uname
+    PROMPT “Password: ”; READ pwd
+    IF authenticate(uname, pwd) == false THEN
+      DISPLAY “Invalid credentials – try again.”
+      RETURN loginPrompt()
+    ENDIF
+    RETURN EMPLOYEE
+  ELSE
+    PROMPT “Enter your name: ”; READ tempName
+    currentPassengerName ← tempName
+    RETURN PASSENGER
+  ENDIF
+END loginPrompt
+
+FUNCTION passengerLoop()
+  DO
+    DISPLAY passenger menu:
+      1) Display seating chart  
+      2) Auto-assign seat  
+      3) Manual seat choice  
+      4) Change or cancel assignment  
+      5) Print boarding pass  
+      6) Quit
+    READ option
+    SWITCH option
+      CASE 1: displayChart()
+      CASE 2: autoAssign(currentPassengerName)
+      CASE 3: manualAssign(currentPassengerName)
+      CASE 4: changeOrCancel(currentPassengerName)
+      CASE 5: printBoardingPass(currentPassengerName)
+      CASE 6: saveStateToFile(); RETURN
+      DEFAULT: DISPLAY “Invalid option – please try again.”
+    ENDSWITCH
+  LOOP UNTIL option == 6
+END passengerLoop
+
+FUNCTION employeeLoop()
+  DO
+    DISPLAY employee menu:
+      1) Display seating chart  
+      2) Print passenger manifest  
+      3) Load previous state  
+      4) Save current state  
+      5) Re-assign or cancel seat  
+      6) Quit
+    READ option
+    SWITCH option
+      CASE 1: displayChart()
+      CASE 2: printManifest()
+      CASE 3: loadStateFromFile()
+      CASE 4: saveStateToFile()
+      CASE 5: changeOrCancel(employeeMode=true)
+      CASE 6: saveStateToFile(); EXIT PROGRAM
+      DEFAULT: DISPLAY “Invalid option – please try again.”
+    ENDSWITCH
+  LOOP UNTIL option == 6
+END employeeLoop
+
+FUNCTION displayChart()
+  FOR row = 1 TO 12
+    FOR each seatLabel in [A,B,D,E,F,H]
+      col ← mapLabelToIndex(seatLabel)
+      IF seats[row][col] == false
+        PRINT “[seatLabel][row]: Empty”
+      ELSE
+        PRINT “[seatLabel][row]: X”
+      ENDIF
+    ENDFOR
+  ENDFOR
+END displayChart
+
+FUNCTION autoAssign(name)
+  classChoice ← promptClass()  // F, B, or Other
+  REPEAT
+    seat ← randomSeatWithin(classChoice)
+  UNTIL seats[seat.row][seat.col] == false
+  seats[seat.row][seat.col] ← true
+  passengerNames[seat.row][seat.col] ← name
+  DISPLAY “Assigned seat [seatLabel][seat.row].”
+  saveStateToFile()
+END autoAssign
+
+FUNCTION manualAssign(name)
+  displayChart()
+  PROMPT “Enter seat (e.g. B4): ”; READ seatLabel, seatRow
+  col ← mapLabelToIndex(seatLabel)
+  IF seats[seatRow][col] == false
+    seats[seatRow][col] ← true
+    passengerNames[seatRow][col] ← name
+    DISPLAY “Seat confirmed.”
+    saveStateToFile()
+  ELSE
+    DISPLAY “Seat already taken – please choose another.”
+  ENDIF
+END manualAssign
+
+FUNCTION changeOrCancel(name, employeeMode=false)
+  IF employeeMode
+    PROMPT “Enter passenger name: ”; READ targetName
+    nameToCheck ← targetName
+  ELSE
+    nameToCheck ← name
+  ENDIF
+  PROMPT “Enter seat to change/cancel (e.g. A1): ”; READ label, row
+  col ← mapLabelToIndex(label)
+  IF passengerNames[row][col] == nameToCheck
+    PROMPT “Type ‘C’ to cancel or ‘U’ to upgrade/downgrade: ”; READ action
+    IF action == 'C'
+      seats[row][col] ← false
+      passengerNames[row][col] ← “” 
+      DISPLAY “Reservation canceled.”
+    ELSE
+      autoAssign(nameToCheck)
+    ENDIF
+    saveStateToFile()
+  ELSE
+    DISPLAY “Name and seat do not match.”
+  ENDIF
+END changeOrCancel
+
+FUNCTION printBoardingPass(name)
+  PROMPT “Enter seat (optional if unique name): ”; READ maybeLabel, maybeRow
+  IF name not unique OR inputSupplied
+    locate exact seat by name & label
+  ENDIF
+  IF found AND seats[row][col]
+    level ← classOfRow(row)
+    DISPLAY “[name], SEAT: [label][row], Level: [level]”
+  ELSE
+    DISPLAY “Seat Unassigned – No Boarding Pass available. Try Again!”
+  ENDIF
+END printBoardingPass
+
+FUNCTION printManifest()
+  DISPLAY options for sort order (seat-asc, seat-desc, name A-Z, Z-A, by class)
+  READ sortChoice
+  BUILD list of (name, seat) entries
+  SORT list per sortChoice
+  DISPLAY table of name vs. seat
+END printManifest
+
+FUNCTION saveStateToFile()
+  OPEN data file for writing
+  WRITE seats[][] and passengerNames[][]
+  CLOSE file
+END saveStateToFile
+
+FUNCTION loadStateFromFile()
+  OPEN data file for reading
+  READ and restore seats[][] and passengerNames[][]
+  CLOSE file
+END loadStateFromFile
+
+FUNCTION promptClass() RETURNS classChoice
+  DISPLAY “Type ‘F’ for First, ‘B’ for Business, any other key for Economy”
+  READ c
+  IF c == 'F' RETURN FIRST
+  ELSE IF c == 'B' RETURN BUSINESS
+  ELSE RETURN ECONOMY
+  ENDIF
+END promptClass
+
+// End of part2a.txt
+
