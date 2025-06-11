@@ -10,14 +10,17 @@
 
 using namespace std;
 
-QueenAnt::QueenAnt(World &world, int x, int y)
-  : Ant(world, x, y)
+QueenAnt::QueenAnt(World &world, int x, int y, bool isCataglyphis)
+    : Ant(world, x, y), cataglyphis(isCataglyphis)
 {
-    cataglyphis = uniform_real_distribution<double>(0,1)(world.getRng()) < 0.1;
     if (cataglyphis) {
-        matingCooldown = -1; broodTime=25; idleCycles=-1;
+        matingCooldown = -1;
+        broodTime = 25;
+        idleCycles = -1;
     } else {
-        matingCooldown = 25; broodTime=-1; idleCycles=60;
+        matingCooldown = 25;
+        broodTime = -1;
+        idleCycles = 60;
     }
 }
 
