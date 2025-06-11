@@ -5,9 +5,8 @@
 using namespace std;
 
 WorkerAnt::WorkerAnt(World &world, int x, int y)
-    : Ant(world, x, y)
+  : Ant(world, x, y)
 {
-    // Worker ants start without starvation penalty
 }
 
 char WorkerAnt::charRepresentation()
@@ -17,23 +16,19 @@ char WorkerAnt::charRepresentation()
 
 void WorkerAnt::step()
 {
-    // Determine movement candidate
-    NewPosCandidate nextPos = getNewPositionCandidate();
-    bool canMove = world.isEmpty(nextPos.getX(), nextPos.getY()) ||
-                   (nextPos.getBounced() && nextPos.getX() == x && nextPos.getY() == y);
+    auto next = getNewPositionCandidate();
+    bool canMove = world.isEmpty(next.getX(),next.getY()) ||
+                   (next.didBounce() && next.getX()==xPos && next.getY()==yPos);
 
     if (canMove) {
-        // Move resets starvation
-        world.moveEntity(x, y, nextPos.getX(), nextPos.getY());
+        world.moveEntity(xPos,yPos,next.getX(),next.getY());
         starvation = 5;
     } else {
-        // Unable to move increases hunger
         --starvation;
     }
 
-    // Remove ant if starved
     if (starvation <= 0)
-        world.removeEntity(x, y);
+        world.removeEntity(xPos,yPos);
 }
 
 AntType WorkerAnt::getAntType()
