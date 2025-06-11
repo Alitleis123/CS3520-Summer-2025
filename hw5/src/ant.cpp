@@ -1,5 +1,4 @@
 #include <array>
-#include <random>
 #include "ant.hpp"
 #include "world.hpp"
 #include "newposcandidate.hpp"
@@ -7,7 +6,7 @@
 using namespace std;
 
 Ant::Ant(World &world, int x, int y)
-    : Organism(world, x, y), starvation(-1)  // Initialize starvation counter
+  : Organism(world, x, y), starvation(-1)
 {
 }
 
@@ -18,38 +17,25 @@ OrganismType Ant::getType()
 
 NewPosCandidate Ant::getNewPositionCandidate()
 {
-    // Define 8 neighboring offsets
-    static const array<pair<int,int>,8> directions = {{
-        {-1,-1}, {-1,0}, {-1,1},
-        { 0,-1},          { 0,1},
-        { 1,-1}, { 1,0},  { 1,1}
+    static const array<pair<int,int>,8> dirs = {{
+        {-1,-1},{-1,0},{-1,1},{0,-1},{0,1},{1,-1},{1,0},{1,1}
     }};
-
-    auto &rng = world.getGen();
-    size_t choice = rng() % directions.size();  // Random index via RNG
-    int dx = directions[choice].first;
-    int dy = directions[choice].second;
-
-    int candidateX = x + dx;
-    int candidateY = y + dy;
+    auto &rng = world.getRng();
+    int i = rng() % dirs.size();
+    int dx = dirs[i].first, dy = dirs[i].second;
     bool bounced = false;
 
-    // Bounce off horizontal edges
-    if (candidateX < 0 || candidateX >= world.getWidth()) {
-        dx = -dx;
-        bounced = true;
+    if (x + dx < 0 || x + dx >= world.getWidth()) {
+        dx = -dx; bounced = true;
     }
-    // Bounce off vertical edges
-    if (candidateY < 0 || candidateY >= world.getHeight()) {
-        dy = -dy;
-        bounced = true;
+    if (y + dy < 0 || y + dy >= world.getHeight()) {
+        dy = -dy; bounced = true;
     }
 
-    // Return new position and bounce flag
-    return NewPosCandidate(x + dx, y + dy, bounced);
+    return NewPosCandidate(x+dx, y+dy, bounced);
 }
 
-int Ant::getStarvation()
+int Ant::getStarvation() const
 {
     return starvation;
 }
