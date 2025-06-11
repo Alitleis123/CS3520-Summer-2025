@@ -12,32 +12,30 @@
 
 using namespace std;
 
-// Access grid cell reference at (x, y)
 shared_ptr<Organism> &World::cellAt(int x, int y)
 {
     return grid[y * width + x];
 }
 
-World::World(int w, int h, mt19937 &rng)
-    : rng(rng), width(w), height(h), grid(w * h)
+World::World(int w, int h, mt19937 &rngRef)
+  : rng(rngRef), width(w), height(h), grid(w*h)
 {
 }
 
-int World::getWidth() const  { return width; }
+int World::getWidth()  const { return width; }
 int World::getHeight() const { return height; }
 mt19937 &World::getRng()      { return rng; }
 
 void World::addEntity(int x, int y, shared_ptr<Organism> org)
 {
-    cellAt(x, y) = org;
-    org->setPosition(x, y);
+    cellAt(x,y) = org;
+    org->setPosition(x,y);
 }
 
 void World::moveEntity(int x, int y, int nx, int ny)
 {
-    auto &src = cellAt(x, y);
-    auto &dst = cellAt(nx, ny);
-    if (dst == src) return;  // No-op if same
+    auto &src = cellAt(x,y), &dst = cellAt(nx,ny);
+    if (dst == src) return;
     dst = src;
     dst->setPosition(nx, ny);
     src.reset();
@@ -45,86 +43,79 @@ void World::moveEntity(int x, int y, int nx, int ny)
 
 void World::removeEntity(int x, int y)
 {
-    cellAt(x, y).reset();
+    cellAt(x,y).reset();
 }
 
 shared_ptr<Organism> World::getEntity(int x, int y) const
 {
-    return const_cast<World*>(this)->cellAt(x, y);
+    return const_cast<World*>(this)->cellAt(x,y);
 }
 
 bool World::isEmpty(int x, int y) const
 {
-    return !getEntity(x, y);
+    return !getEntity(x,y);
 }
 
 WorldStatus World::getStatus() const
 {
-    int dbCount = 0, queenCount = 0, queenAsexCount = 0, maleCount = 0, workerCount = 0;
-    double dbHunger = 0, antHunger = 0, queenIdle = 0;
+    int db=0, q=0, qa=0, m=0, w=0;
+    double dh=0, ah=0, qi=0;
 
     for (auto &ent : grid) {
         if (!ent) continue;
-        if (ent->getType() == OrganismType::DOODLEBUG) {
-            ++dbCount;
-            dbHunger += dynamic_cast<DoodleBug*>(ent.get())->getStarvation();
-        } else { // Ant
-            auto antPtr = dynamic_cast<Ant*>(ent.get());
-            switch (antPtr->getAntType()) {
+        if (ent->getType()==OrganismType::DOODLEBUG) {
+            ++db;
+            dh += static_cast<DoodleBug*>(ent.get())->getStarvation();
+        } else {
+            Ant *a = static_cast<Ant*>(ent.get());
+            switch (a->getAntType()) {
                 case AntType::QUEEN: {
-                    ++queenCount;
-                    auto qa = static_cast<QueenAnt*>(ent.get());
-                    if (qa->isCataglyphis()) ++queenAsexCount;
-                    else queenIdle += qa->getIdleCycles();
+                    ++q;
+                    auto *qaPtr = static_cast<QueenAnt*>(ent.get());
+                    if (qaPtr->isCataglyphis()) ++qa;
+                    else qi += qaPtr->getIdleCycles();
                     break;
                 }
                 case AntType::MALE:
-                    ++maleCount;
-                    antHunger += antPtr->getStarvation();
+                    ++m; ah += a->getStarvation();
                     break;
                 case AntType::WORKER:
-                    ++workerCount;
-                    antHunger += antPtr->getStarvation();
+                    ++w; ah += a->getStarvation();
                     break;
             }
         }
     }
 
-    if (dbCount)           dbHunger /= dbCount;
-    if (queenCount - queenAsexCount)
-                           queenIdle /= (queenCount - queenAsexCount);
-    if (maleCount+workerCount)
-                           antHunger /= (maleCount + workerCount);
+    if (db) dh /= db;
+    if (q-qa) qi /= (q-qa);
+    if (m+w) ah /= (m+w);
 
-    return WorldStatus(dbCount, queenCount, queenAsexCount,
-                       maleCount, workerCount,
-                       dbHunger, antHunger, queenIdle);
+    return WorldStatus(db, q, qa, m, w, dh, ah, qi);
 }
 
 void World::print() const
 {
-    string border(width, '-');
+    string border(width,'-');
     cout << "/" << border << "\\\n";
-    for (int y = 0; y < height; ++y) {
-        cout << "|";
-        for (int x = 0; x < width; ++x) {
-            auto ent = getEntity(x, y);
-            cout << (ent ? ent->charRepresentation() : '.');
+    for (int y=0; y<height; ++y) {
+        cout<<"|";
+        for (int x=0; x<width; ++x) {
+            auto e = getEntity(x,y);
+            cout<<(e? e->charRepresentation() : '.');
         }
-        cout << "|\n";
+        cout<<"|\n";
     }
     cout << "\\" << border << "/\n";
 }
 
 void World::step()
 {
-    vector<shared_ptr<Organism>> doodlebugs, ants;
+    vector<shared_ptr<Organism>> dbs, ants;
     for (auto &ent : grid) {
         if (!ent) continue;
-        if (ent->getType() == OrganismType::DOODLEBUG) doodlebugs.push_back(ent);
+        if (ent->getType()==OrganismType::DOODLEBUG) dbs.push_back(ent);
         else ants.push_back(ent);
     }
-
-    for (auto &db : doodlebugs) db->step();
-    for (auto &ant : ants)    ant->step();
+    for (auto &d : dbs)  d->step();
+    for (auto &a : ants) a->step();
 }
