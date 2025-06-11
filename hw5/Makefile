@@ -1,5 +1,3 @@
-# Makefile for Predator-Prey Simulation
-
 CXX := g++
 CXXFLAGS := -std=c++17 -Wall -Wextra -Iinclude
 
@@ -9,16 +7,16 @@ BINDIR := bin
 TARGET := predator-prey-simulator
 
 SOURCES := \
-    $(SRCDIR)/main.cpp \
-    $(SRCDIR)/world.cpp \
-    $(SRCDIR)/organism.cpp \
-    $(SRCDIR)/ant.cpp \
-    $(SRCDIR)/queenant.cpp \
-    $(SRCDIR)/maleant.cpp \
-    $(SRCDIR)/workerant.cpp \
-    $(SRCDIR)/doodlebug.cpp \
-    $(SRCDIR)/newposcandidate.cpp \
-    $(SRCDIR)/worldstatus.cpp
+  $(SRCDIR)/main.cpp \
+  $(SRCDIR)/world.cpp \
+  $(SRCDIR)/organism.cpp \
+  $(SRCDIR)/ant.cpp \
+  $(SRCDIR)/queenant.cpp \
+  $(SRCDIR)/maleant.cpp \
+  $(SRCDIR)/workerant.cpp \
+  $(SRCDIR)/doodlebug.cpp \
+  $(SRCDIR)/newposcandidate.cpp \
+  $(SRCDIR)/worldstatus.cpp
 
 OBJECTS := $(patsubst $(SRCDIR)/%.cpp, $(OBJDIR)/%.o, $(SOURCES))
 
@@ -27,7 +25,7 @@ OBJECTS := $(patsubst $(SRCDIR)/%.cpp, $(OBJDIR)/%.o, $(SOURCES))
 all: dirs $(BINDIR)/$(TARGET)
 
 dirs:
-	@mkdir -p $(OBJDIR) $(BINDIR)
+	mkdir -p $(OBJDIR) $(BINDIR)
 
 $(BINDIR)/$(TARGET): $(OBJECTS)
 	$(CXX) $(CXXFLAGS) $^ -o $@
