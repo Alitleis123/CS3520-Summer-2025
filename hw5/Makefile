@@ -1,6 +1,43 @@
-']predator-prey-simulator: g++ -o predator-prey-simulator src/main.cpp src/world.cpp src/organism.cpp 
-	src/ant.cpp src/queenant.cpp src/maleant.cpp src/workerant.cpp src/doodlebug.cpp 
-	src/newposcandidate.cpp src/worldstatus.cpp -std=c++17
--nclude run: predator-prey-simulator ./predator-prey-simulator clean:
-	rm -f predator-prey-simulator
+# Makefile for Predator-Prey Simulation
 
+CXX := g++
+CXXFLAGS := -std=c++17 -Wall -Wextra -Iinclude
+
+SRCDIR := src
+OBJDIR := build
+BINDIR := bin
+TARGET := predator-prey-simulator
+
+SOURCES := \
+    $(SRCDIR)/main.cpp \
+    $(SRCDIR)/world.cpp \
+    $(SRCDIR)/organism.cpp \
+    $(SRCDIR)/ant.cpp \
+    $(SRCDIR)/queenant.cpp \
+    $(SRCDIR)/maleant.cpp \
+    $(SRCDIR)/workerant.cpp \
+    $(SRCDIR)/doodlebug.cpp \
+    $(SRCDIR)/newposcandidate.cpp \
+    $(SRCDIR)/worldstatus.cpp
+
+OBJECTS := $(patsubst $(SRCDIR)/%.cpp, $(OBJDIR)/%.o, $(SOURCES))
+
+.PHONY: all clean run dirs
+
+all: dirs $(BINDIR)/$(TARGET)
+
+dirs:
+	@mkdir -p $(OBJDIR) $(BINDIR)
+
+$(BINDIR)/$(TARGET): $(OBJECTS)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+
+$(OBJDIR)/%.o: $(SRCDIR)/%.cpp
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+run: all
+	@echo "Running $(TARGET)..."
+	@./$(BINDIR)/$(TARGET)
+
+clean:
+	rm -rf $(OBJDIR) $(BINDIR)
