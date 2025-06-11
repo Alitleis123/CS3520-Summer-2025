@@ -1,7 +1,5 @@
 #include <iostream>
 #include <string>
-#include <vector>
-#include <memory>
 #include <random>
 #include <thread>
 #include <chrono>
@@ -10,7 +8,6 @@
 
 #include "world.hpp"
 #include "worldstatus.hpp"
-#include "ant.hpp"
 #include "queenant.hpp"
 #include "maleant.hpp"
 #include "workerant.hpp"
@@ -18,7 +15,7 @@
 
 using namespace std;
 
-// Prompt user for integer input with a default value
+// Prompt for an int > 0, or use default on empty
 int readInt(const string &prompt, int defaultValue)
 {
     while (true) {
@@ -26,14 +23,12 @@ int readInt(const string &prompt, int defaultValue)
         string line;
         if (!getline(cin, line) || line.empty())
             return defaultValue;
-
         try {
-            int value = stoi(line);
-            if (value > 0)
-                return value;
-            cout << "Please enter a positive number." << endl;
+            int v = stoi(line);
+            if (v > 0) return v;
+            cout << "Enter a positive number.\n";
         } catch (...) {
-            cout << "Invalid input. Enter an integer." << endl;
+            cout << "Invalid input; enter an integer.\n";
         }
     }
 }
@@ -48,54 +43,48 @@ int main()
     int antCount    = readInt("Number of ants [50]: ", 50);
     int queenCount  = readInt("Number of queens [3]: ", 3);
 
-    // Spawn initial doodlebugs
     for (int i = 0; i < doodleCount; ++i)
-        world.spawnAtRandomPosition<DoodleBug>();
+        world.spawnRandom<DoodleBug>();
 
-    // Spawn initial ants (random male/worker)
-    uniform_int_distribution<int> genderDist(0, 1);
+    uniform_int_distribution<int> distGender(0,1);
     for (int i = 0; i < antCount; ++i) {
-        if (genderDist(gen))
-            world.spawnAtRandomPosition<MaleAnt>();
+        if (distGender(gen))
+            world.spawnRandom<MaleAnt>();
         else
-            world.spawnAtRandomPosition<WorkerAnt>();
+            world.spawnRandom<WorkerAnt>();
     }
 
-    // Spawn queens
     for (int i = 0; i < queenCount; ++i)
-        world.spawnAtRandomPosition<QueenAnt>();
+        world.spawnRandom<QueenAnt>();
 
     const int frameRate = 10;
     while (true) {
         world.print();
 
-        // Check populations
-        WorldStatus status = world.getStatus();
-        int totalAnts = status.getQueenAntCount() + status.getMaleAntCount() + status.getWorkerAntCount();
-
-        if (status.getDoodlebugCount() == 0) {
-            cout << "Doodlebugs extinct!" << endl;
+        WorldStatus st = world.getStatus();
+        int totalAnts = st.getQueenAntCount() + st.getMaleAntCount() + st.getWorkerAntCount();
+        if (st.getDoodlebugCount() == 0) {
+            cout << "Doodlebugs extinct!\n";
             break;
         }
         if (totalAnts == 0) {
-            cout << "Ants extinct!" << endl;
+            cout << "Ants extinct!\n";
             break;
         }
 
-        // Display statistics
-        cout << "Doodlebugs: " << setw(3) << status.getDoodlebugCount()
-             << ", Queens: "      << setw(3) << status.getQueenAntCount()
-             << ", Males: "       << setw(3) << status.getMaleAntCount()
-             << ", Workers: "     << setw(3) << status.getWorkerAntCount()
-             << ", Asexual Q: "  << setw(3) << status.getQueenAsexualCount()
-             << endl;
+        cout << "Doodlebugs: " << setw(3) << st.getDoodlebugCount()
+             << ", Queens: "       << setw(3) << st.getQueenAntCount()
+             << ", Males: "        << setw(3) << st.getMaleAntCount()
+             << ", Workers: "      << setw(3) << st.getWorkerAntCount()
+             << ", Asexual Q: "    << setw(3) << st.getQueenAsexualCount()
+             << "\n";
 
-        cout << "Avg starvation - Doodlebugs: " << setw(5) << fixed << setprecision(2) << status.getDoodlebugHungerAverage()
-             << ", Ants: "         << setw(5) << status.getAntHungerAverage()
-             << ", Queen idle: "    << setw(5) << status.getQueenIdleAverage()
-             << endl;
+        cout << "Avg starvation - Doodlebugs: " << setw(5) << fixed << setprecision(2) << st.getDoodlebugHungerAverage()
+             << ", Ants: "                     << setw(5) << st.getAntHungerAverage()
+             << ", Queen idle: "               << setw(5) << st.getQueenIdleAverage()
+             << "\n";
 
-        this_thread::sleep_for(chrono::milliseconds(1000 / frameRate));
+        this_thread::sleep_for(chrono::milliseconds(1000/frameRate));
         world.step();
     }
 
