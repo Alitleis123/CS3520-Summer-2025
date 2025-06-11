@@ -1,41 +1,26 @@
-CXX := g++
+CXX      := g++
 CXXFLAGS := -std=c++17 -Wall -Wextra -Iinclude
 
-SRCDIR := src
-OBJDIR := build
-BINDIR := bin
+SRC := src
 TARGET := predator-prey-simulator
 
-SOURCES := \
-  $(SRCDIR)/main.cpp \
-  $(SRCDIR)/world.cpp \
-  $(SRCDIR)/organism.cpp \
-  $(SRCDIR)/ant.cpp \
-  $(SRCDIR)/queenant.cpp \
-  $(SRCDIR)/maleant.cpp \
-  $(SRCDIR)/workerant.cpp \
-  $(SRCDIR)/doodlebug.cpp \
-  $(SRCDIR)/newposcandidate.cpp \
-  $(SRCDIR)/worldstatus.cpp
+SRCS := $(SRC)/main.cpp \
+        $(SRC)/world.cpp \
+        $(SRC)/organism.cpp \
+        $(SRC)/ant.cpp \
+        $(SRC)/queenant.cpp \
+        $(SRC)/maleant.cpp \
+        $(SRC)/workerant.cpp \
+        $(SRC)/doodlebug.cpp \
+        $(SRC)/newposcandidate.cpp \
+        $(SRC)/worldstatus.cpp
 
-OBJECTS := $(patsubst $(SRCDIR)/%.cpp, $(OBJDIR)/%.o, $(SOURCES))
+.PHONY: all clean
 
-.PHONY: all clean run dirs
+all: $(TARGET)
 
-all: dirs $(BINDIR)/$(TARGET)
-
-dirs:
-	mkdir -p $(OBJDIR) $(BINDIR)
-
-$(BINDIR)/$(TARGET): $(OBJECTS)
+$(TARGET): $(SRCS)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
-$(OBJDIR)/%.o: $(SRCDIR)/%.cpp
-	$(CXX) $(CXXFLAGS) -c $< -o $@
-
-run: all
-	@echo "Running $(TARGET)..."
-	@./$(BINDIR)/$(TARGET)
-
 clean:
-	rm -rf $(OBJDIR) $(BINDIR)
+	rm -f $(TARGET)
