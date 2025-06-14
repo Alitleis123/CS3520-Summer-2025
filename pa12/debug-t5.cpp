@@ -3,10 +3,10 @@
 // Tleis.a@northeastern.edu
 // Ali Tleis
 // Fixes:
-// - Made base class methods `virtual` (print, operator=) and added virtual destructor.
-// - Added protected `assign()` helper to share logic.
-// - Overrode `operator=` in `suv` with `dynamic_cast` to prevent slicing.
-// - `printCarInfo` now takes `const car&` to preserve polymorphism.
+// - Made `print` and `operator=` virtual in base; added virtual destructor.
+// - Introduced protected `assign()` helper for shared logic.
+// - In `suv::operator=`, used `dynamic_cast` to prevent slicing.
+// - Changed `printCarInfo` to take `const car&`.
 
 #include <iostream>
 #include <string>
