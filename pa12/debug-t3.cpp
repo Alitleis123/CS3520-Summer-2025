@@ -3,10 +3,10 @@
 // Tleis.a@northeastern.edu
 // Ali Tleis
 // Fixes:
-// - Reordered member initialization to match declaration order (`size` then `data`).
-// - Deep-copied the input array in constructor and added `delete[]` in destructor.
+// - Reordered member initialization to match declaration order (size then data).
+// - Allocated and copied input array; added matching `delete[]` in destructor.
 // - Renamed and implemented `printList()` (was missing or misnamed).
-// - Added `operator<<` for `Book` and `Customer` so template prints work.
+// - Provided `operator<<` for Book and Customer for template printing.
 
 #include <iostream>
 #include <string>
@@ -36,8 +36,8 @@ public:
     }
 };
 
-struct Book    { string title; };
-struct Customer{ string name; };
+struct Book     { string title; };
+struct Customer { string name; };
 
 ostream& operator<<(ostream& out, const Book& b) {
     return out << b.title;
@@ -47,9 +47,9 @@ ostream& operator<<(ostream& out, const Customer& c) {
 }
 
 int main() {
-    int     ints[]  = {1,2,3,4};
-    double  dbls[]  = {1.5,2.5,3.5};
-    Book    books[] = {{"C++ Primer"},{"Effective C++"}};
+    int     ints[]       = {1,2,3,4};
+    double  dbls[]       = {1.5,2.5,3.5};
+    Book    books[]      = {{"C++ Primer"},{"Effective C++"}};
     Customer customers[] = {{"Alice"},{"Bob"},{"Carol"}};
 
     CommaSeparatedList<int>       il(ints,    4);
