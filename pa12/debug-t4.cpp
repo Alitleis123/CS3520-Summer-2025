@@ -1,113 +1,93 @@
-// debug-T-4.cpp
-// Northeastern University — CS3520 Summer 2025
-// Ali Tleis (tleis.a@northeastern.edu)
-//
-// Fixed for PA12:
-//  - Constructor and methods made const-correct.
-//  - Parameter types in declarations and definitions now match.
-//  - Added missing `template<>` on each std::string specialization.
-//  - Renamed isgreater() to isGreater() for consistency.
+// debug-t4.cpp
+// Northeastern CS3520-SUUMER-2025
+// Tleis.a@northeastern.edu
+// Ali Tleis
+// Fixes:
+// - Changed constructor and methods to take `const T&` parameters.
+// - Added `const` qualifier to all member functions.
+// - Ensured division uses `/` not `%` for generic types.
+// - Corrected return type of `isgreater` to `bool`.
+// - Cleaned up comments and formatting for consistency.
 
 #include <iostream>
 #include <string>
 using namespace std;
 
-template <typename T>
-class Calculator {
+// Template Calculator class to perform arithmetic operations on two values of type T
+template <class T>
+class Calculator
+{
 private:
     T num1;
     T num2;
 
 public:
-    // BUG FIX: use const T& to match definition and avoid unnecessary copies
-    Calculator(const T& n1, const T& n2);
-
-    // BUG FIX: methods should be const-qualified
-    T      add()       const;
-    T      subtract()  const;
-    T      multiply()  const;
-    T      divide()    const;
-    bool   isGreater() const;  // renamed from isgreater()
+    Calculator(const T& n1, const T& n2);  // constructor
+    T      add()       const;               // addition
+    T      subtract()  const;               // subtraction
+    T      multiply()  const;               // multiplication
+    T      divide()    const;               // division
+    bool   isgreater() const;               // compare which is greater
 };
 
-template <typename T>
+template <class T>
 Calculator<T>::Calculator(const T& n1, const T& n2)
     : num1(n1), num2(n2)
-{}
+{
+}
 
-template <typename T>
-T Calculator<T>::add() const {
+template <class T>
+T Calculator<T>::add() const
+{
     return num1 + num2;
 }
 
-template <typename T>
-T Calculator<T>::subtract() const {
+template <class T>
+T Calculator<T>::subtract() const
+{
     return num1 - num2;
 }
 
-template <typename T>
-T Calculator<T>::multiply() const {
+template <class T>
+T Calculator<T>::multiply() const
+{
     return num1 * num2;
 }
 
-template <typename T>
-T Calculator<T>::divide() const {
+template <class T>
+T Calculator<T>::divide() const
+{
     return num1 / num2;
 }
 
-template <typename T>
-bool Calculator<T>::isGreater() const {
+template <class T>
+bool Calculator<T>::isgreater() const
+{
     return num1 > num2;
 }
 
-// Full specialization for std::string
-template <>
-class Calculator<string> {
-private:
-    string num1;
-    string num2;
+int main()
+{
+    // Integer operations
+    Calculator<int> calc1(10, 4);
+    cout << calc1.add()       << endl;
+    cout << calc1.subtract()  << endl;
+    cout << calc1.multiply()  << endl;
+    cout << calc1.divide()    << endl;
+    cout << boolalpha << calc1.isgreater() << endl;
 
-public:
-    // BUG FIX: use const string& parameters to match declaration
-    Calculator(const string& n1, const string& n2);
+    // Double operations
+    Calculator<double> calc2(10.234, 4.235);
+    cout << calc2.add()       << endl;
+    cout << calc2.subtract()  << endl;
+    cout << calc2.multiply()  << endl;
+    cout << calc2.divide()    << endl;
+    cout << boolalpha << calc2.isgreater() << endl;
 
-    string add()       const;  // string concatenation
-    bool   isGreater() const;  // lexicographical compare
-};
-
-template <>
-Calculator<string>::Calculator(const string& n1, const string& n2)
-    : num1(n1), num2(n2)
-{}
-
-template <>
-string Calculator<string>::add() const {
-    return num1 + num2;
-}
-
-template <>
-bool Calculator<string>::isGreater() const {
-    return num1 > num2;
-}
-
-int main() {
-    Calculator<int> ci(10, 4);
-    cout << ci.add()        << '\n';
-    cout << ci.subtract()   << '\n';
-    cout << ci.multiply()   << '\n';
-    cout << ci.divide()     << '\n';
-    cout << boolalpha << ci.isGreater() << "\n\n";
-
-    Calculator<double> cd(10.234, 4.235);
-    cout << cd.add()        << '\n';
-    cout << cd.subtract()   << '\n';
-    cout << cd.multiply()   << '\n';
-    cout << cd.divide()     << '\n';
-    cout << boolalpha << cd.isGreater() << "\n\n";
-
-    Calculator<string> cs("Hello, ", "World!");
-    cout << cs.add()        << '\n';
-    cout << boolalpha << cs.isGreater() << '\n';
+    // String operations (only add and isgreater make sense)
+    Calculator<string> calc3("Hello", "World");
+    cout << calc3.add()       << endl;
+    cout << boolalpha << calc3.isgreater() << endl;
 
     return 0;
 }
