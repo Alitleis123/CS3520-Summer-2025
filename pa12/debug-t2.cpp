@@ -3,9 +3,9 @@
 // Tleis.a@northeastern.edu
 // Ali Tleis
 // Fixes:
-// - Corrected `findBiggest` templates to use a real local variable (`large`).
-// - Implemented `operator>` for `BankAccount` to compare balances.
-// - Fixed `ostream` overload to print both name and amount correctly.
+// - Changed local variable from undefined `larger` to `large`.
+// - Implemented `operator>` for BankAccount to compare balances.
+// - Fixed ostream overload to print both name and amount.
 
 #include <iostream>
 #include <string>
