@@ -3,10 +3,9 @@
 // Tleis.a@northeastern.edu
 // Ali Tleis
 // Fixes:
-// - Declared and defined all Calculator<T> members out-of-class.
-// - Added `template<>` prefix and exact matching signatures for string specialization.
-// - Removed unsupported ops from string version (subtract, multiply, divide).
-// - Ensured `isgreater` spelling matches between declaration and definition.
+// - Added `template<>` before each specialization definition.
+// - Ensured signatures match the declarations exactly (no stray const/ref).
+// - Removed unsupported ops in string version.
 
 #include <iostream>
 #include <string>
@@ -40,7 +39,7 @@ T Calculator<T>::divide()    { return num1 / num2; }
 template <class T>
 bool Calculator<T>::isgreater() { return num1 > num2; }
 
-// --- string specialization ---
+//— string specialization —
 template <>
 class Calculator<string> {
 private:
