@@ -1,20 +1,22 @@
-// DebugT-2.cpp
-//Northeastern CS3520-SUUMER-2025
-//Tleis.a@northeastern.edu
-//Ali Tleis
+// debug-t2.cpp
+// Northeastern CS3520-SUUMER-2025
+// Tleis.a@northeastern.edu
+// Ali Tleis
+// Fixes:
+// - Corrected `findBiggest` templates to use a real local variable (`large`).
+// - Implemented `operator>` for `BankAccount` to compare balances.
+// - Fixed `ostream` overload to print both name and amount correctly.
 
 #include <iostream>
 #include <string>
 using namespace std;
 
-// Find the larger of two values.
 template <typename T>
 void findBiggest(const T& a, const T& b) {
     T large = (a > b) ? a : b;
     cout << "The larger of " << a << " and " << b << " is " << large << endl;
 }
 
-// Find the largest of three values.
 template <typename T>
 void findBiggest(const T& a, const T& b, const T& c) {
     T large = a;
@@ -25,15 +27,12 @@ void findBiggest(const T& a, const T& b, const T& c) {
 
 class BankAccount {
     friend ostream& operator<<(ostream&, const BankAccount&);
-
 private:
     string name;
     int    amount;
-
 public:
     BankAccount(const string& n, int a)
       : name(n), amount(a) {}
-
     bool operator>(const BankAccount& other) const {
         return amount > other.amount;
     }
@@ -45,24 +44,12 @@ ostream& operator<<(ostream& out, const BankAccount& acc) {
 }
 
 int main() {
-    BankAccount bAA("A", 800);
-    BankAccount bAB("B", 120);
-    BankAccount bAC("C", 500);
+    BankAccount a("A", 800), b("B", 120), c("C", 500);
 
-    findBiggest(bAA, bAB);
-    findBiggest(bAB, bAC);
-    findBiggest(bAA, bAC);
-
-    findBiggest(bAA, bAB, bAC);
+    findBiggest(a, b);
+    findBiggest(b, c);
+    findBiggest(a, c);
+    findBiggest(a, b, c);
 
     return 0;
 }
-
-/*
-Notes on fixes:
-- Templates now use a real variable 'large' instead of an undefined name.
-- Both two- and three-argument versions compile correctly and compare values properly.
-- BankAccount constructor and members were aligned, and operator> now compares balances.
-- ostream overload prints name and balance without typos.
-*/
-
