@@ -3,11 +3,9 @@
 // Tleis.a@northeastern.edu
 // Ali Tleis
 // Fixes:
-// - Changed constructor and methods to take/return by const reference where appropriate.
-// - Added `const` after methods for correct definitions.
-// - Declared `template<>` before each specialization definition.
-// - Ensured signatures in definitions match exactly the declarations.
-// - Removed unsupported operations from the string version.
+// - Made constructor and methods `const`-correct and parameter types match.
+// - Added `template<>` before each specialization definition.
+// - Ensured string specialization uses `const string&` in both declaration and definition.
 
 #include <iostream>
 #include <string>
@@ -19,12 +17,12 @@ private:
     T num1, num2;
 
 public:
-    Calculator(const T& n1, const T& n2);  // constructor
-    T      add()      const;                // addition
-    T      subtract() const;                // subtraction
-    T      multiply() const;                // multiplication
-    T      divide()   const;                // division
-    bool   isgreater() const;               // comparison
+    Calculator(const T& n1, const T& n2);
+    T      add()       const;
+    T      subtract()  const;
+    T      multiply()  const;
+    T      divide()    const;
+    bool   isgreater() const;
 };
 
 template <typename T>
@@ -50,9 +48,9 @@ private:
     string num1, num2;
 
 public:
-    Calculator(const string& n1, const string& n2);  // constructor
-    string add()      const;                          // concatenation
-    bool   isgreater() const;                         // lex compare
+    Calculator(const string& n1, const string& n2);
+    string add()       const;
+    bool   isgreater() const;
 };
 
 template <>
