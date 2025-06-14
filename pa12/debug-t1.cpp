@@ -3,10 +3,9 @@
 // Tleis.a@northeastern.edu
 // Ali Tleis
 // Fixes:
-// - Added missing template parameter (`typename T`) for `add`.
-// - Changed ostream operator to return `ostream&`.
-// - Ensured `Person::operator+` correctly sums ages and sets meaningful names.
-// - Marked methods `const` where appropriate.
+// - Added missing template parameter (`typename T`) for the function template.
+// - Changed ostream overload to return `ostream&` instead of void.
+// - made sure `Person::operator+` sums ages correctly and sets meaningful names.
 
 #include <iostream>
 #include <string>
@@ -20,8 +19,8 @@ T add(const T& x, const T& y) {
 class Person {
     friend ostream& operator<<(ostream&, const Person&);
 private:
-    string lastName;
     string firstName;
+    string lastName;
     int age;
 public:
     void setValues(const string& last, const string& first, int a);
