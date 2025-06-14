@@ -3,10 +3,10 @@
 // Tleis.a@northeastern.edu
 // Ali Tleis
 // Fixes:
-// - Defined all member functions out-of-class for `Calculator<T>`.
-// - Added `template<>` prefix and exact signatures for string specialization.
-// - Removed unsupported ops in string version (subtract, multiply, divide).
-// - Ensured names (`isgreater`) match declaration.
+// - Declared and defined all Calculator<T> members out-of-class.
+// - Added `template<>` prefix and exact matching signatures for string specialization.
+// - Removed unsupported ops from string version (subtract, multiply, divide).
+// - Ensured `isgreater` spelling matches between declaration and definition.
 
 #include <iostream>
 #include <string>
@@ -38,9 +38,9 @@ T Calculator<T>::multiply()  { return num1 * num2; }
 template <class T>
 T Calculator<T>::divide()    { return num1 / num2; }
 template <class T>
-bool Calculator<T>::isgreater(){ return num1 > num2; }
+bool Calculator<T>::isgreater() { return num1 > num2; }
 
-// string specialization
+// --- string specialization ---
 template <>
 class Calculator<string> {
 private:
@@ -56,26 +56,26 @@ Calculator<string>::Calculator(string n1, string n2)
   : num1(n1), num2(n2) {}
 
 template <>
-string Calculator<string>::add()        { return num1 + num2; }
+string Calculator<string>::add()       { return num1 + num2; }
 template <>
-bool   Calculator<string>::isgreater()  { return num1 > num2; }
+bool   Calculator<string>::isgreater() { return num1 > num2; }
 
 int main() {
-    Calculator<int>    c1(10,4);
+    Calculator<int>    c1(10, 4);
     cout << c1.add()      << endl;
     cout << c1.subtract() << endl;
     cout << c1.multiply() << endl;
     cout << c1.divide()   << endl;
     cout << boolalpha << c1.isgreater() << endl;
 
-    Calculator<double> c2(10.234,4.235);
+    Calculator<double> c2(10.234, 4.235);
     cout << c2.add()      << endl;
     cout << c2.subtract() << endl;
     cout << c2.multiply() << endl;
     cout << c2.divide()   << endl;
     cout << boolalpha << c2.isgreater() << endl;
 
-    Calculator<string> c3("Hello","World");
+    Calculator<string> c3("Hello", "World");
     cout << c3.add()      << endl;
     cout << boolalpha << c3.isgreater() << endl;
 
