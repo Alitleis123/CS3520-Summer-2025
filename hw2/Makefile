@@ -1,28 +1,24 @@
 # File: Makefile
-# Author: Alitleis
-# Email: tleis.a@northeastern.edu
-# Course: CS3520 Summer 2025
-# Assignment: HW2 Part 2b – Makefile
-# Date: May 20, 2025
-
 CXX      = g++
 CXXFLAGS = -std=c++11 -Wall -g
 INCLUDES = -I.
 
 TARGET   = airline
-SRCS     = main.cpp reservations.cpp
-OBJS     = $(SRCS:.cpp=.o)
+OBJS     = main.o reservations.o
 
 .PHONY: all clean
 
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
-	$(CXX) $(CXXFLAGS) $(OBJS) -o $(TARGET)
+	$(CXX) $(CXXFLAGS) $(OBJS) -o $(TARGET)     
 
-%.o: %.cpp reservations.h 
-	$(CXX) $(CXXFLAGS) $(INCLUDES) -c $<
+main.o: main.cpp
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -c main.cpp 
+
+reservations.o: reservations.cpp reservations.h
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -c reservations.cpp  
 
 clean:
-	rm -f $(OBJS) $(TARGET)
+	rm -f $(OBJS) $(TARGET)                     
 
